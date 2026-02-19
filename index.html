@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIMULASI TKA(D) BAHASA INGGRIS</title>
+    <!-- Font Roboto standard ANBK -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        window.onerror = function(msg, url, line) { console.error("Error: " + msg + "\nLine: " + line); };
+    </script>
+
+    <style>
+        /* --- ANBK THEME VARIABLES --- */
+        :root {
+            --anbk-header: #1976d2;
+            --anbk-blue: #3273dc;
+            --anbk-red: #d9534f;
+            --anbk-yellow: #f0ad4e;
+            --anbk-black: #333333;
+            --anbk-gray: #f4f4f4;
+            --anbk-border: #cccccc;
+            --text-color: #000000;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+        
+        body {
+    margin: 0;
+    padding: 0; 
+    font-family: 'Roboto', sans-serif;
+    background-color: #e3f2fd;
+    width: 100%;       /* Tambahan: pastikan lebar full */
+    height: 100vh;     /* Fallback untuk browser lama */
+    height: 100dvh;    /* FIX: Menyesuaikan tinggi dinamis browser HP */
+    overflow: hidden;
+    color: var(--text-color);
+}
+
+        /* --- LAYOUT UTAMA --- */
+        .app-container {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            height: 100%;
+            background-color: white;
+            max-width: 1600px;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .app-container.active { display: flex; }
+
+        /* --- HEADER ANBK --- */
+        .top-header {
+            height: 60px;
+            background-color: var(--anbk-header);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .logo-placeholder { width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--anbk-header); font-weight: bold; }
+        .app-title { font-size: 18px; font-weight: 700; text-transform: uppercase; }
+        
+        .header-right { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+        .user-name { font-weight: bold; text-align: right; }
+        .user-role { font-size: 12px; opacity: 0.8; }
+        .btn-logout { background: transparent; border: 1px solid white; color: white; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+
+        /* --- SUB HEADER (TIMER) --- */
+        .info-bar {
+    height: 50px;
+    background-color: #ffffff;
+    border-bottom: 2px solid #333;
+    display: flex;
+    align-items: center;
+    /* justify-content: space-between; <-- Hapus atau biarkan tidak apa-apa */
+    padding: 0 20px;
+    flex-shrink: 0;
+    
+    /* TAMBAHAN PENTING */
+    position: relative; 
+}
+        .question-title { font-weight: bold; font-size: 16px; }
+        .timer-display { 
+    background: #000;
+    color: #0f0; 
+    font-family: 'Courier New', monospace; 
+    font-weight: bold; 
+    padding: 5px 15px; 
+    font-size: 18px; 
+    border-radius: 4px; 
+    letter-spacing: 2px;
+
+    /* TAMBAHAN UNTUK KE TENGAH */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap; /* Agar teks tidak turun baris di HP kecil */
+}
+
+        /* --- SPLIT CONTENT --- */
+        .content-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    background: #f9f9f9;
+    min-height: 0; /* FIX PENTING: Mencegah konten mendorong footer keluar layar */
+}
+
+        /* Kiri: Stimulus */
+        .split-left {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #ccc;
+            background: white;
+            display: none; /* Hidden if no stimulus */
+        }
+        .split-left.has-content { display: block; }
+
+        /* Kanan: Soal */
+        .split-right {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: white;
+            position: relative;
+        }
+
+        /* Resizer Handle (Visual only for now) */
+        .resizer { width: 5px; background: #ddd; cursor: col-resize; display: none; }
+        .split-left.has-content + .resizer { display: block; }
+
+        /* --- SOAL STYLES --- */
+        .q-badge {
+            display: inline-block;
+            background: var(--anbk-blue);
+            color: white;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .stimulus-img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ccc;
+            display: block;
+            margin: 0 auto 15px auto;
+        }
+        .zoom-btn {
+            display: block; width: fit-content; margin: 5px auto;
+            background: #eee; border: 1px solid #ccc; padding: 5px 10px; font-size: 12px; cursor: pointer;
+        }
+
+        .q-text { 
+    font-size: 18px;       /* Ukuran font lebih besar (sebelumnya 16px) */
+    font-weight: bold;     /* Menebalkan huruf */
+    line-height: 1.5;      /* Jarak antar baris agar nyaman dibaca */
+    margin-bottom: 20px; 
+    color: #000; 
+}
+        /* Options Style ANBK */
+        .option-row {
+    display: flex;
+    align-items: center;     /* Rata tengah vertikal agar rapi */
+    margin-bottom: 10px;
+    cursor: pointer;
+    
+    /* Agar transisi warna halus */
+    padding: 12px 15px;      
+    border-radius: 8px;      /* Sudut melengkung */
+    border: 1px solid #ddd;  /* Garis tepi tipis abu-abu */
+    background-color: white; /* Warna dasar putih */
+    transition: all 0.2s ease;
+}
+
+/* Efek saat mouse diarahkan (Hover) */
+.option-row:hover {
+    background-color: #f5f5f5; /* Abu-abu sangat muda */
+    border-color: #bbb;
+}
+
+/* Efek SAAT DIPILIH (Active) - INI YANG PENTING */
+.option-row.selected {
+    background-color: #e3f2fd; /* Latar Biru Muda (Ice Blue) */
+    border-color: #2196f3;     /* Garis Tepi Biru Terang */
+    box-shadow: 0 2px 5px rgba(33, 150, 243, 0.2); /* Sedikit bayangan biru */
+}
+        
+        /* Radio/Checkbox bulat/kotak klasik */
+        .opt-input {
+            width: 20px; height: 20px; margin-right: 15px; margin-top: 3px;
+            cursor: pointer; accent-color: var(--anbk-blue);
+        }
+        
+        .opt-label { font-size: 16px; line-height: 1.5; color: #333; flex: 1; }
+
+        .option-row:hover .opt-label { color: var(--anbk-blue); }
+
+        /* Table */
+        .anbk-table { width: 100%; border-collapse: collapse; font-size: 14px; background: white; }
+        .anbk-table th { background: #f0f0f0; border: 1px solid #ccc; padding: 10px; font-weight: bold; text-align: center; }
+        .anbk-table td { border: 1px solid #ccc; padding: 10px; }
+        .anbk-table tr:nth-child(even) { background: #f9f9f9; }
+
+        /* --- FOOTER --- */
+        .footer-bar {
+    height: auto;             /* Biarkan tinggi menyesuaikan */
+    min-height: 60px;         /* Minimal tingginya tetap 60px */
+    background: #e0e0e0;
+    border-top: 1px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;       /* Beri sedikit ruang vertikal */
+    padding-bottom: env(safe-area-inset-bottom, 10px); /* FIX: Jarak aman untuk iPhone */
+    flex-shrink: 0;
+    z-index: 10;              /* Pastikan footer di atas elemen lain */
+}
+
+        .btn-anbk {
+            padding: 8px 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            display: flex; align-items: center; gap: 8px;
+            text-transform: uppercase;
+        }
+        .btn-anbk:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-prev { background: var(--anbk-red); border-color: #d43f3a; }
+        .btn-next { background: var(--anbk-blue); border-color: #2e6da4; }
+        /* Style Tombol Ragu Normal */
+        .btn-ragu { 
+            background: var(--anbk-yellow);
+            color: #333; 
+            border-color: #eea236; 
+            display: flex; align-items: center; gap: 5px;
+            transition: all 0.2s; /* Efek halus */
+        }
+
+        /* Style Tombol Ragu SAAT AKTIF (DIKLIK) */
+        .btn-ragu.ragu-active {
+            background: #d35400 !important; /* Warna Oranye Gelap */
+            color: white !important;
+            border: 2px solid white !important;
+            transform: scale(1.1); /* Membesar sedikit */
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+        .ragu-check { width: 18px; height: 18px; }
+
+        /* --- NAV DRAWER (RIGHT SIDE) --- */
+        .nav-overlay {
+            position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); z-index: 99; display: none;
+        }
+        .nav-drawer {
+            position: absolute; top: 0; right: 0; bottom: 0; width: 320px;
+            background: white; border-left: 1px solid #ccc; z-index: 100;
+            display: flex; flex-direction: column;
+            transform: translateX(100%); transition: transform 0.3s;
+        }
+        .nav-drawer.open { transform: translateX(0); }
+        
+        .nav-header { padding: 15px; background: #eee; font-weight: bold; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; }
+        .nav-close { background: none; border: none; font-size: 20px; cursor: pointer; }
+
+        .nav-grid { padding: 15px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; overflow-y: auto; }
+        .nav-item {
+            height: 40px; border: 1px solid #000; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; cursor: pointer; position: relative; font-size: 14px;
+        }
+        .nav-item.current { background: var(--anbk-blue); color: white; }
+        .nav-item.answered { background: #333; color: white; border-color: #000; }
+        .nav-item.flagged { background: var(--anbk-yellow); color: black; }
+        
+        /* Nav Toggle Button (Floating) */
+        .btn-list-soal {
+            position: fixed; top: 70px; right: 20px;
+            background: white; border: 1px solid #ccc; padding: 5px 10px;
+            border-radius: 4px 0 0 4px; cursor: pointer; font-size: 12px; font-weight: bold;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.1); z-index: 50;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        .login-screen {
+            background: #64b5f6;
+            height: 100vh; width: 100vw;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .login-box {
+            background: white; width: 400px; max-width: 90%;
+            padding: 30px; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .login-header { text-align: center; margin-bottom: 20px; }
+        .login-header img { width: 60px; margin-bottom: 10px; }
+        .login-header h2 { margin: 0; color: #333; font-size: 20px; }
+        
+        .login-field { margin-bottom: 15px; }
+        .login-field label { display: block; font-size: 14px; margin-bottom: 5px; font-weight: bold; }
+        .login-field input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 3px; }
+        .btn-login { width: 100%; padding: 12px; background: #2e6da4; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-login:hover { background: #204d74; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .content-area { flex-direction: column; }
+            .split-left { height: 40%; border-right: none; border-bottom: 2px solid #333; resize: vertical; overflow: auto; }
+            .split-right { height: 60%; }
+            .app-title { display: none; }
+            .footer-bar { padding: 5px 10px; }
+            .btn-anbk { padding: 8px 10px; font-size: 12px; }
+            .btn-anbk span { display: none; } /* Hide text on very small screens */
+            .btn-anbk i { display: block; font-size: 16px; }
+        }
+
+        /* Zoom Modal */
+        .zoom-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .zoom-overlay.active { display: flex; }
+        .zoom-content img { max-width: 95vw; max-height: 95vh; }
+        .close-zoom { position: absolute; top: 10px; right: 20px; color: white; font-size: 40px; cursor: pointer; }
+
+/* --- MODERN MODAL STYLES --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.6); /* Gelap transparan */
+    backdrop-filter: blur(4px);      /* Efek blur modern */
+    z-index: 1000;
+    display: none;                   /* Tersembunyi default */
+    align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s ease;
+}
+.modal-overlay.active { display: flex; opacity: 1; }
+
+.modal-box {
+    background: white;
+    width: 90%; max-width: 400px;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.modal-overlay.active .modal-box { transform: scale(1); }
+
+.modal-icon {
+    font-size: 50px; margin-bottom: 15px;
+}
+.modal-icon.warning { color: var(--anbk-yellow); }
+.modal-icon.success { color: var(--anbk-blue); }
+.modal-icon.danger { color: var(--anbk-red); }
+
+.modal-content {
+    font-size: 14px; color: #555; margin-bottom: 25px; line-height: 1.6;
+}
+.modal-actions {
+    display: flex; gap: 10px; justify-content: center;
+}
+.btn-modal {
+    flex: 1; padding: 10px 20px; border: none; border-radius: 6px;
+    font-weight: bold; cursor: pointer; font-size: 14px;
+}
+.btn-secondary { background: #e0e0e0; color: #333; }
+.btn-primary { background: var(--anbk-blue); color: white; }
+    </style>
+<style>
+/* --- DESIGN HALAMAN HASIL BARU --- */
+.result-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1e88e5 0%, #bbdefb 100%); /* Gradasi Biru */
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2000; padding: 20px;
+}
+
+.result-card {
+    background: white; width: 100%; max-width: 420px;
+    border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    padding: 30px; text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes slideUp { 
+    from { transform: translateY(100px); opacity: 0; } 
+    to { transform: translateY(0); opacity: 1; } 
+}
+
+/* Header */
+.result-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; text-align: left; }
+.student-icon {
+    width: 55px; height: 55px; background: #e3f2fd; color: #1565c0;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;
+}
+.student-details h3 { margin: 0; font-size: 18px; color: #333; font-weight: 700; }
+.student-details p { margin: 0; font-size: 13px; color: #666; }
+.divider { border: 0; border-top: 2px dashed #eee; margin: 0 0 25px 0; }
+
+/* Skor Besar */
+.score-section { margin-bottom: 25px; }
+.score-label { font-size: 11px; font-weight: 800; color: #999; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+.score-big { font-size: 80px; font-weight: 800; color: #333; line-height: 1; letter-spacing: -2px; }
+.score-status { 
+    display: inline-block; padding: 6px 15px; border-radius: 50px; 
+    font-size: 13px; font-weight: bold; color: white; margin-top: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.status-lulus { background: #4caf50; }
+.status-gagal { background: #f44336; }
+
+/* Statistik Grid */
+.stats-container { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 30px; }
+.stat-box { 
+    padding: 12px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+}
+.box-green { background: #e8f5e9; color: #2e7d32; }
+.box-red { background: #ffebee; color: #c62828; }
+.box-blue { background: #e3f2fd; color: #1565c0; }
+.stat-icon { font-size: 18px; margin-bottom: 5px; opacity: 0.8; }
+.stat-val { font-size: 18px; font-weight: 800; }
+.stat-lbl { font-size: 10px; text-transform: uppercase; font-weight: bold; opacity: 0.7; }
+
+/* Footer & Button */
+.result-footer p { font-size: 12px; color: #888; margin: 5px 0; }
+.timestamp { font-weight: bold; color: #555; margin-bottom: 20px !important; }
+.btn-logout-result {
+    width: 100%; padding: 15px; border: none; border-radius: 12px;
+    background: #333; color: white; font-weight: bold; font-size: 14px;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+.btn-logout-result:hover { background: #000; transform: translateY(-2px); }
+
+/* --- TAMBAHAN WARNA STATUS BARU --- */
+
+/* 1. Warna Oranye (Peringatan/Hampir) */
+.status-warning { 
+    background: #ff9800; 
+    color: white;
+    box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3); 
+}
+
+/* 2. Warna Emas (Siswa Elit) */
+.status-elite { 
+    background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%); /* Emas Mengkilap */
+    color: #fff; 
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3); /* Tulisan ada bayangannya */
+    box-shadow: 0 4px 15px rgba(218, 165, 32, 0.5); /* Bersinar */
+    border: 1px solid #B8860B;
+}
+</style>
+</head>
+<body>
+
+<!-- 1. HALAMAN LOGIN (Style CBT) -->
+<div id="page-login" class="login-screen">
+    <div class="login-box">
+        <div class="login-header">
+            <!-- Icon Tut Wuri Handayani (Placeholder) -->
+            <div style="width:60px; height:60px; background:#eee; border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:30px; color:#1b4b72;">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2>BAHASA INGGRIS PAKET A</h2>
+            <p style="font-size:14px; color:#666;">Perhatian! Laman Akan Fullscreen Ketika Mulai</p>
+        </div>
+        <div class="login-field">
+            <label>Nama Peserta</label>
+            <input type="text" id="in-nama" placeholder="Masukkan nama...">
+        </div>
+        <div class="login-field">
+            <label>Asal Sekolah</label>
+            <input type="text" id="in-sekolah" placeholder="Nama sekolah...">
+        </div>
+        <div class="login-field">
+            <label>Guru Mata Pelajaran</label>
+            <input type="text" id="in-guru" placeholder="Nama Guru...">
+        </div>
+        <button class="btn-login" onclick="login()">LOGIN</button>
+    </div>
+    <div style="margin-top:20px; color:white; font-size:12px;">v2.0.1 - Simulasi TKA(D) by Suryo Agung Nugroho</div>
+</div>
+
+<!-- 2. HALAMAN KONFIRMASI -->
+<div id="page-confirm" class="login-screen" style="display:none;">
+    <div class="login-box" style="width:500px;">
+        <h2 style="border-bottom:1px solid #ccc; padding-bottom:10px; margin-top:0;">KONFIRMASI PESERTA</h2>
+        <table style="width:100%; margin-bottom:20px; font-size:14px;">
+            <tr><td style="padding:8px; font-weight:bold;">Nama Peserta</td><td id="disp-nama">: -</td></tr>
+            <tr><td style="padding:8px; font-weight:bold;">Sekolah</td><td id="disp-sekolah">: -</td></tr>
+            <tr><td style="padding:8px; font-weight:bold;">Mata Ujian</td><td>: Bahasa Inggris</td></tr>
+            <tr><td style="padding:8px; font-weight:bold;">Alokasi Waktu</td><td>: 60 Menit</td></tr>
+        </table>
+		<div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 5px; font-size: 13px; text-align: center; margin-bottom: 15px; border: 1px solid #ffeeba;">
+            <i class="fa-solid fa-expand"></i> <b>Perhatian:</b> Mohon pertahankan layar FullScreen selama ujian berlangsung.
+        </div>
+        <button class="btn-login" style="background:#1976d2;" onclick="startTest()">MULAI</button>
+    </div>
+</div>
+
+<!-- 3. HALAMAN UJIAN (ANBK LAYOUT) -->
+<div id="page-exam" class="app-container">
+    <!-- Header -->
+    <div class="top-header">
+        <div class="header-left">
+            <div class="logo-placeholder"><i class="fa-solid fa-book"></i></div>
+            <div class="app-title">9MBLNG - SIMULASI TKAD</div>
+        </div>
+        <div class="header-right">
+            <div style="text-align:right">
+                <div class="user-name" id="head-nama">Peserta</div>
+                <div class="user-role">Siswa</div>
+            </div>
+            <button class="btn-logout" onclick="location.reload()">LOGOUT</button>
+        </div>
+    </div>
+
+    <!-- Info Bar -->
+    <div class="info-bar">
+        <div class="question-title">SOAL NO. <span id="q-num" style="font-size:20px; color:blue;">1</span></div>
+        <div class="timer-display">Sisa Waktu: <span id="timer">60:00</span></div>
+    </div>
+
+    <!-- Button Toggle Nav (Floating) -->
+    <button class="btn-list-soal" onclick="toggleNav()">DAFTAR SOAL <i class="fa-solid fa-list"></i></button>
+
+    <!-- Main Content -->
+    <div class="content-area">
+        <!-- Overlay for Drawer -->
+        <div class="nav-overlay" onclick="toggleNav()"></div>
+
+        <!-- Left: Stimulus -->
+        <div class="split-left" id="pane-left">
+            <!-- Stimulus Injected Here -->
+        </div>
+
+        <!-- Right: Question -->
+        <div class="split-right" id="pane-right">
+            <!-- Question Injected Here -->
+        </div>
+
+        <!-- Drawer -->
+        <div class="nav-drawer" id="nav-drawer">
+          <div class="nav-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+        <span>Daftar Soal</span>
+        <span id="timer-drawer" style="background:black; color:#0f0; font-family:'Courier New'; padding:2px 6px; border-radius:4px; font-size:14px;">--:--</span>
+    </div>
+    <button class="nav-close" onclick="toggleNav()">&times;</button>
+</div>
+            <div class="nav-grid" id="nav-grid">
+                <!-- Grid Injected Here -->
+            </div>
+            <div style="padding:15px; font-size:12px; color:#666;">
+                <div style="margin-bottom:5px"><span style="display:inline-block;width:12px;height:12px;background:#3273dc;margin-right:5px;"></span> Sekarang</div>
+                <div style="margin-bottom:5px"><span style="display:inline-block;width:12px;height:12px;background:#333;margin-right:5px;border:1px solid #000;"></span> Terjawab</div>
+                <div><span style="display:inline-block;width:12px;height:12px;background:#f0ad4e;margin-right:5px;"></span> Ragu-ragu</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Navigation -->
+    <div class="footer-bar">
+        <button class="btn-anbk btn-prev" id="btn-prev" onclick="prevQ()"><i class="fa-solid fa-chevron-left"></i> <span>SEBELUMNYA</span></button>
+        <button class="btn-anbk btn-ragu" onclick="toggleFlag()">
+            <input type="checkbox" class="ragu-check" id="check-ragu"> <span>RAGU-RAGU</span>
+        </button>
+        <button class="btn-anbk btn-next" id="btn-next" onclick="nextQ()"><span>SOAL BERIKUTNYA</span> <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- 4. HALAMAN HASIL -->
+<div id="page-result" class="result-screen" style="display:none;">
+    <div class="result-card">
+        <div class="result-header">
+            <div class="student-icon">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="student-details">
+                <h3 id="res-nama-siswa">Nama Peserta</h3>
+                <p id="res-sekolah-siswa">Asal Sekolah</p>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="score-section">
+            <div class="score-label">NILAI AKHIR ANDA</div>
+            <div class="score-big" id="score-final">0</div>
+            <div class="score-status" id="score-status">MENUNGGU...</div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box box-green">
+                <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-val" id="res-benar">0</span>
+                    <span class="stat-lbl">Benar</span>
+                </div>
+            </div>
+            <div class="stat-box box-red">
+                <div class="stat-icon"><i class="fa-solid fa-times-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-val" id="res-salah">0</span>
+                    <span class="stat-lbl">Salah</span>
+                </div>
+            </div>
+            <div class="stat-box box-blue">
+                <div class="stat-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                <div class="stat-info">
+                    <span class="stat-val" id="res-waktu">00:00</span>
+                    <span class="stat-lbl">Sisa Waktu</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-footer">
+            <p><i class="fa-solid fa-cloud-arrow-up"></i> Data nilai tersimpan otomatis.</p>
+            <p class="timestamp" id="res-jam">--:--</p>
+            <button class="btn-logout-result" onclick="location.reload()">
+                <i class="fa-solid fa-power-off"></i> LOGOUT / KELUAR
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ZOOM IMAGE -->
+<div class="zoom-overlay" id="zoom-overlay" onclick="closeZoom()">
+    <span class="close-zoom">&times;</span>
+    <div class="zoom-content"><img id="zoom-img" src=""></div>
+</div>
+
+<script src="data_soal.js"></script>
+<script>
+    // --- KONFIGURASI ---
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaNbscrfrXyq1n5pGOxFqB-1SBgYEpgIlp3DXvTGwmuu6UE0C_P6IwOGxU-VLxNJyCdg/exec"; 
+
+    // --- DATA SOAL ---
+    
+
+    // --- STATES ---
+    let currentIdx = 0;
+    let answers = {};
+    let flags = {};
+    let timeLeft = 60 * 60;
+    let timerInterval;
+    let userData = { name: "", school: "", teacher: "" };
+    let finalTimeStr = "";
+
+    // --- INIT ---
+	// --- FUNGSI FULL SCREEN (BARU) ---
+    function masukFullScreen() {
+        var elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) { /* Safari */
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) { /* IE11 */
+            elem.msRequestFullscreen();
+        }
+    }
+    function login() {
+        // 1. Panggil Full Screen Dulu!
+        masukFullScreen(); 
+
+        // 2. Baru jalankan proses login
+        const n = document.getElementById('in-nama').value;
+        const s = document.getElementById('in-sekolah').value;
+        const g = document.getElementById('in-guru').value;
+        
+        if(!n || !s || !g) return alert("Data harus lengkap!");
+        
+        userData = { name: n, school: s, teacher: g };
+        document.getElementById('disp-nama').innerText = n;
+        document.getElementById('disp-sekolah').innerText = s;
+        document.getElementById('head-nama').innerText = n;
+
+        document.getElementById('page-login').style.display = 'none';
+        document.getElementById('page-confirm').style.display = 'flex';
+    }
+
+    function startTest() {
+        // 1. Acak Urutan SOAL (Sudah ada sebelumnya)
+        shuffleArray(QUESTIONS);
+
+        // 2. Acak Urutan JAWABAN (BARU)
+        // Kita loop setiap soal, lalu acak opsi-nya
+        QUESTIONS.forEach(q => {
+            // Hanya acak jika tipe soal Pilihan Ganda (MC) atau Kompleks (MCMCA)
+            // Soal tipe Menjodohkan (Tabel) sebaiknya jangan diacak agar tidak berantakan
+            if ((q.type === 'MC' || q.type === 'MCMCA') && q.options) {
+                shuffleArray(q.options);
+            }
+        });
+
+        // 3. Tampilkan halaman ujian
+        document.getElementById('page-confirm').style.display = 'none';
+        document.getElementById('page-exam').classList.add('active');
+        
+        // 4. Mulai Timer
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            const m = Math.floor(timeLeft/60).toString().padStart(2,'0');
+            const s = (timeLeft%60).toString().padStart(2,'0');
+            
+            // Update Timer Utama
+            document.getElementById('timer').innerText = `${m}:${s}`;
+            
+            // Update Timer di Drawer
+            const drawerTimer = document.getElementById('timer-drawer');
+            if(drawerTimer) drawerTimer.innerText = `${m}:${s}`;
+        
+            if(timeLeft <= 0) finish();
+        }, 1000);
+        
+        renderQ();
+        renderNav();
+    }
+
+    // --- CORE LOGIC ---
+    function renderQ() {
+        const q = QUESTIONS[currentIdx];
+        
+        // Setup Left Pane (Stimulus)
+        const leftPane = document.getElementById('pane-left');
+        // Simple logic: always show image if available. 
+        // In real ANBK, stimulus might persist across questions.
+        // For this demo, we assume 1 image per question ID.
+        const imgPath = `images/${q.id}.png`;
+        const fallback = `https://placehold.co/600x800/eeeeee/999?text=Stimulus+Soal+${q.id}`;
+        
+        leftPane.innerHTML = `
+            <button class="zoom-btn" onclick="zoom('${imgPath}')"><i class="fa-solid fa-magnifying-glass-plus"></i> PERBESAR</button>
+            <img src="${imgPath}" class="stimulus-img" onerror="this.src='${fallback}'">
+            <p style="font-size:14px; color:#555; text-align:center;">*Perhatikan gambar/teks di atas untuk menjawab soal.</p>
+        `;
+        // Show left pane
+        leftPane.classList.add('has-content');
+
+        // Setup Right Pane (Question)
+        const rightPane = document.getElementById('pane-right');
+        document.getElementById('q-num').innerText = currentIdx + 1;
+
+        let html = `<div class="q-badge">Soal No. ${currentIdx + 1}</div>`;
+        html += `<div class="q-text">${q.text}</div>`;
+
+        // Render Options
+        if (q.type === 'MC') {
+            q.options.forEach(opt => {
+                // Cek apakah jawaban ini yang dipilih siswa?
+                const isSel = answers[q.id] === opt.id;
+                
+                // *** DI SINI KITA TAMBAHKAN CLASS 'selected' JIKA DIPILIH ***
+                const activeClass = isSel ? 'selected' : ''; 
+
+                html += `
+                <div class="option-row ${activeClass}" onclick="setAns('${opt.id}')">
+                    <div style="width:24px; height:24px; border:2px solid #555; border-radius:50%; margin-right:10px; display:flex; align-items:center; justify-content:center; background:${isSel?'var(--anbk-blue)':'white'}">
+                        ${isSel ? '<div style="width:10px; height:10px; background:white; border-radius:50%;"></div>' : ''}
+                    </div>
+                    <div class="opt-label">${opt.text}</div>
+                </div>`;
+            });
+        }
+        else if (q.type === 'MCMCA') {
+            const curr = answers[q.id] || [];
+            q.options.forEach(opt => {
+                // Cek apakah jawaban ini ada di daftar pilihan siswa?
+                const isSel = curr.includes(opt.id);
+                
+                // *** TAMBAHKAN CLASS 'selected' JUGA DI SINI ***
+                const activeClass = isSel ? 'selected' : '';
+
+                html += `
+                <div class="option-row ${activeClass}" onclick="toggleAns('${opt.id}')">
+                    <div style="width:20px; height:20px; border:2px solid #555; border-radius:3px; margin-right:10px; display:flex; align-items:center; justify-content:center; background:${isSel?'var(--anbk-blue)':'white'}">
+                        ${isSel ? '<i class="fa-solid fa-check" style="color:white; font-size:12px;"></i>' : ''}
+                    </div>
+                    <div class="opt-label">${opt.text}</div>
+                </div>`;
+            });
+        }
+        else if (q.type === 'MC_CATEGORY') {
+             const curr = answers[q.id] || {};
+             html += `<table class="anbk-table"><thead><tr><th>Pernyataan</th>${q.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+             q.rows.forEach(r => {
+                 html += `<tr><td>${r.text}</td>${q.headers.map(h=>`<td style="text-align:center"><input type="radio" name="r-${r.id}" ${curr[r.id]===h?'checked':''} onclick="setCat('${r.id}','${h}')" style="width:20px;height:20px;"></td>`).join('')}</tr>`;
+             });
+             html += `</tbody></table>`;
+        }
+
+        rightPane.innerHTML = html;
+
+        // Buttons
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        
+        const btnNext = document.getElementById('btn-next');
+        if (currentIdx === QUESTIONS.length - 1) {
+            btnNext.innerHTML = `<span>SELESAI</span> <i class="fa-solid fa-check"></i>`;
+            btnNext.onclick = tryFinish;
+        } else {
+            btnNext.innerHTML = `<span>SOAL BERIKUTNYA</span> <i class="fa-solid fa-chevron-right"></i>`;
+            btnNext.onclick = nextQ;
+        }
+
+       // Flag Checkbox & Update Tombol
+        const isRagu = !!flags[q.id];
+        const btnRagu = document.querySelector('.btn-ragu');
+        
+        if(isRagu) {
+            btnRagu.classList.add('ragu-active');
+            // Ubah teks & ikon saat aktif
+            btnRagu.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>DITANDAI</span>';
+        } else {
+            btnRagu.classList.remove('ragu-active');
+            // Kembalikan ke tampilan awal
+            btnRagu.innerHTML = '<input type="checkbox" class="ragu-check" id="check-ragu"> <span>RAGU-RAGU</span>';
+            // Pastikan checkbox ada sebelum di-uncheck
+            const chk = document.getElementById('check-ragu');
+            if(chk) chk.checked = false;
+        }
+
+        renderNav();
+    }
+
+    // --- ACTIONS ---
+    function setAns(v) { answers[QUESTIONS[currentIdx].id] = v; renderQ(); }
+    function toggleAns(v) {
+        const id = QUESTIONS[currentIdx].id;
+        let a = answers[id] || [];
+        if(a.includes(v)) a = a.filter(x => x !== v); else a.push(v);
+        answers[id] = a; renderQ();
+    }
+    function setCat(r,v) {
+        const id = QUESTIONS[currentIdx].id;
+        if(!answers[id]) answers[id] = {};
+        answers[id][r] = v; renderNav();
+    }
+
+    function prevQ() { if(currentIdx > 0) { currentIdx--; renderQ(); } }
+    function nextQ() { if(currentIdx < QUESTIONS.length - 1) { currentIdx++; renderQ(); } }
+    
+    function toggleFlag() {
+        const id = QUESTIONS[currentIdx].id;
+        
+        // Ubah status (True/False)
+        flags[id] = !flags[id];
+
+        // Panggil renderQ lagi agar tampilan tombol langsung berubah (membesar/kecil)
+        renderQ(); 
+    }
+
+    function toggleNav() {
+        document.querySelector('.nav-drawer').classList.toggle('open');
+        document.querySelector('.nav-overlay').style.display = document.querySelector('.nav-drawer').classList.contains('open') ? 'block' : 'none';
+    }
+
+    function jump(i) {
+        currentIdx = i;
+        renderQ();
+        toggleNav(); // Close drawer
+    }
+
+    function renderNav() {
+        const grid = document.getElementById('nav-grid');
+        let html = '';
+        QUESTIONS.forEach((q, i) => {
+            let cls = 'nav-item';
+            const ans = answers[q.id];
+            const hasAns = ans && ((Array.isArray(ans) && ans.length > 0) || (typeof ans === 'object' && Object.keys(ans).length > 0) || typeof ans === 'string');
+            
+            if (i === currentIdx) cls += ' current';
+            else if (flags[q.id]) cls += ' flagged';
+            else if (hasAns) cls += ' answered';
+
+            html += `<div class="${cls}" onclick="jump(${i})">${i+1} <span style="position:absolute; top:2px; right:4px; font-size:10px;">${flags[q.id]?'!':''}</span></div>`;
+        });
+        grid.innerHTML = html;
+    }
+
+    // --- UTILS ---
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+    function zoom(src) {
+        document.getElementById('zoom-img').src = src;
+        document.getElementById('zoom-overlay').classList.add('active');
+    }
+    function closeZoom() { document.getElementById('zoom-overlay').classList.remove('active'); }
+
+    // --- FINISH ---
+    // --- FUNGSI MODAL BARU ---
+    function showModal(type, title, htmlMsg, onConfirm) {
+        const overlay = document.getElementById('custom-modal');
+        const icon = document.getElementById('modal-icon');
+        const tit = document.getElementById('modal-title');
+        const msg = document.getElementById('modal-message');
+        const acts = document.getElementById('modal-actions');
+
+        // Setup Tampilan
+        tit.innerText = title;
+        msg.innerHTML = htmlMsg;
+        
+        // Setup Icon & Warna
+        icon.className = 'modal-icon ' + type; // warning, success, atau danger
+        if(type === 'warning') icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        else if(type === 'success') icon.innerHTML = '<i class="fa-regular fa-circle-check"></i>';
+        
+        // Setup Tombol
+        if (onConfirm) {
+            // Jika ada aksi konfirmasi (Dua tombol)
+            acts.innerHTML = `
+                <button class="btn-modal btn-secondary" onclick="closeModal()">Batal</button>
+                <button class="btn-modal btn-primary" id="btn-modal-confirm">Selesai</button>
+            `;
+            document.getElementById('btn-modal-confirm').onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+        } else {
+            // Jika hanya info/warning (Satu tombol)
+            acts.innerHTML = `<button class="btn-modal btn-primary" onclick="closeModal()">Kembali</button>`;
+        }
+
+        // Tampilkan
+        overlay.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('custom-modal').classList.remove('active');
+    }
+
+    // --- LOGIKA SELESAI UJIAN (REVISI) ---
+    function tryFinish() {
+        let un = [], fl = [];
+        
+        // Cek status soal
+        QUESTIONS.forEach((q, i) => {
+            const ans = answers[q.id];
+            const hasAns = ans && ((Array.isArray(ans) && ans.length > 0) || (typeof ans === 'object' && Object.keys(ans).length > 0) || typeof ans === 'string');
+            if(!hasAns) un.push(i+1);
+            if(flags[q.id]) fl.push(i+1);
+        });
+
+        // SKENARIO 1: Masih ada yang belum diisi / ragu-ragu
+        if (un.length > 0 || fl.length > 0) {
+            let html = "";
+            if(un.length) html += `<p style="color:#d9534f; font-weight:bold;">Belum dijawab:</p><p>${un.join(", ")}</p>`;
+            if(fl.length) html += `<p style="color:#f0ad4e; font-weight:bold; margin-top:10px;">Masih ragu-ragu:</p><p>${fl.join(", ")}</p>`;
+            html += `<p style="margin-top:15px; font-size:12px;">Silakan selesaikan semua soal dan hilangkan tanda ragu-ragu.</p>`;
+            
+            showModal('warning', 'Belum Selesai!', html, null);
+        } 
+        // SKENARIO 2: Semua aman, konfirmasi selesai
+        else {
+            showModal('success', 'Konfirmasi Selesai', 
+                'Apakah Anda yakin ingin mengakhiri ujian ini? <br>Jawaban tidak dapat diubah setelah ini.', 
+                finish // Panggil fungsi finish() jika user klik Selesai
+            );
+        }
+    }
+
+    function finish() {
+       // A. Hentikan Timer
+        clearInterval(timerInterval);
+        
+        // B. Ganti Tampilan ke Halaman Hasil
+        document.getElementById('page-exam').classList.remove('active');
+        document.getElementById('page-exam').style.display = 'none';
+        document.getElementById('page-result').style.display = 'flex';
+
+        // C. Hitung Jumlah Jawaban Benar
+        let score = 0;
+        QUESTIONS.forEach(q => {
+            const a = answers[q.id], k = q.key;
+            if(!a) return;
+            // Cek Jawaban (Benar/Salah)
+            if (q.type === 'MC' && a === k) score++;
+            else if (q.type === 'MCMCA' && JSON.stringify(a.sort()) === JSON.stringify(k.sort())) score++;
+            else if (q.type === 'MC_CATEGORY') {
+                let match = true;
+                for(let r in k) if(a[r] !== k[r]) match = false;
+                if(match) score++;
+            }
+        });
+
+        // D. Hitung Nilai Akhir (Skala 0-100)
+        finalTimeStr = document.getElementById('timer').innerText;
+        const finalScore = Math.round((score / QUESTIONS.length) * 100);
+
+        // --- UPDATE TAMPILAN SESUAI KATEGORI ANDA ---
+        
+        // 1. Tampilkan Nama & Sekolah
+        document.getElementById('res-nama-siswa').innerText = userData.name || "Peserta";
+        document.getElementById('res-sekolah-siswa').innerText = userData.school || "-";
+
+        // 2. Siapkan Variabel untuk Pesan & Warna
+        let statusText = "";
+        let statusClass = ""; // Ini untuk warna Background Label
+        let scoreColor = "";  // Ini untuk warna Angka Nilai Besar
+
+        // --- ATURAN PENILAIAN ---
+        
+        // Kategori 1: Nilai 0 - 40
+        if (finalScore <= 40) {
+            statusText = "BELUM KOMPETEN SAMA SEKALI, PERLU BANYAK BELAJAR EKSTRA";
+            statusClass = "status-gagal"; // Merah
+            scoreColor = "#d32f2f";       // Merah Tua
+        } 
+        // Kategori 2: Nilai 41 - 50
+        else if (finalScore <= 50) {
+            statusText = "NILAI BELUM MEMUASKAN, BELAJAR YANG GIAT";
+            statusClass = "status-gagal"; // Merah
+            scoreColor = "#f44336";       // Merah Terang
+        } 
+        // Kategori 3: Nilai 51 - 60
+        else if (finalScore <= 60) {
+            statusText = "MASIH BERKEMBANG";
+            statusClass = "status-warning"; // Oranye (Baru)
+            scoreColor = "#ff9800";         // Oranye
+        } 
+        // Kategori 4: Nilai 61 - 70
+        else if (finalScore <= 70) {
+            statusText = "HASIL SEDIKIT DI BAWAH KKM";
+            statusClass = "status-warning"; // Oranye (Baru)
+            scoreColor = "#fb8c00";         // Oranye Tua
+        } 
+        // Kategori 5: Nilai 71 - 80
+        else if (finalScore <= 80) {
+            statusText = "SESUAI KKM";
+            statusClass = "status-lulus"; // Hijau
+            scoreColor = "#43a047";       // Hijau
+        } 
+        // Kategori 6: Nilai 81 - 90
+        else if (finalScore <= 90) {
+            statusText = "SISWA PINTAR";
+            statusClass = "status-lulus"; // Hijau
+            scoreColor = "#2e7d32";       // Hijau Tua
+        } 
+        // Kategori 7: Nilai 91 - 100
+        else { 
+            statusText = "SISWA ELIT, ASET MASA DEPAN";
+            statusClass = "status-elite"; // Emas (Baru)
+            scoreColor = "#DAA520";       // Warna Emas
+        }
+
+        // 3. Masukkan Data ke Layar
+        const scoreEl = document.getElementById('score-final');
+        const statusEl = document.getElementById('score-status');
+
+        scoreEl.innerText = finalScore;
+        scoreEl.style.color = scoreColor; // Ubah warna angka
+        
+        statusEl.innerText = statusText;
+        statusEl.className = "score-status " + statusClass; // Ubah warna label
+
+        // 4. Update Statistik Kecil (Benar/Salah)
+        document.getElementById('res-benar').innerText = score;
+        document.getElementById('res-salah').innerText = QUESTIONS.length - score;
+        document.getElementById('res-waktu').innerText = finalTimeStr;
+        document.getElementById('res-jam').innerText = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+
+        // 5. Kirim Data ke Google Sheet (Background)
+        sendSheet(finalScore);
+    }
+    function sendSheet(score) {
+    if(!GOOGLE_SCRIPT_URL) return;
+
+    const fd = new FormData();
+    fd.append('nama', userData.name);
+    fd.append('sekolah', userData.school);
+    fd.append('guru', userData.teacher);
+    fd.append('nilai', score);
+    fd.append('sisa_waktu', finalTimeStr);
+    
+    // Kita hapus semua referensi ke document.getElementById('btn-send')
+    // agar proses berjalan mulus di background tanpa error UI.
+
+    fetch(GOOGLE_SCRIPT_URL, {method:'POST', body:fd})
+    .then(() => { 
+        console.log("Data sukses terkirim ke server"); 
+    })
+    .catch((error) => { 
+        console.error("Gagal kirim background", error); 
+    });
+}
+
+// =========================================================
+    // --- FITUR KEAMANAN: PINDAH TAB & DETEKSI DIAM (AFK) ---
+    // =========================================================
+
+    // 1. FITUR DETEKSI PINDAH TAB (Buka Google/Tab Lain)
+    document.addEventListener("visibilitychange", function() {
+        // Hanya tampilkan peringatan jika siswa sedang berada di halaman ujian
+        const isExamActive = document.getElementById('page-exam').style.display !== 'none';
+        
+        if (document.visibilityState === 'hidden' && isExamActive) {
+            showModal(
+                'danger', // Tipe modal merah (Peringatan Keras)
+                'PELANGGARAN TERDETEKSI!', 
+                'Anda terdeteksi meninggalkan halaman ujian atau membuka aplikasi/tab lain.<br><br><b>Harap kerjakan ujian dengan jujur!</b> Jujur adalah Karakter Siswa Unggul', 
+                null
+            );
+        }
+    });
+
+
+    // 2. FITUR DETEKSI DIAM (Tidak gerak mouse / sentuh layar HP)
+    let idleTimer;
+    const waktuMaksimalDiam = 2 * 60 * 1000; // 2 Menit (Sesuaikan angka 2 jika ingin lebih lama/cepat)
+
+    function peringatanDiam() {
+        const isExamActive = document.getElementById('page-exam').style.display !== 'none';
+        
+        if (isExamActive) {
+            showModal(
+                'warning', // Tipe modal oranye
+                'TIDAK ADA AKTIVITAS', 
+                'Anda terdeteksi tidak menggerakkan layar/mouse selama 2 menit terakhir.<br><br>Waktu ujian terus berjalan, ayo lanjutkan mengerjakan!', 
+                null
+            );
+        }
+    }
+
+    function resetTimerDiam() {
+        clearTimeout(idleTimer); // Hapus hitungan mundur yang lama
+        idleTimer = setTimeout(peringatanDiam, waktuMaksimalDiam); // Mulai hitungan baru
+    }
+
+    // Pantau semua pergerakan siswa (Mouse gerak, klik, sentuh layar HP, tekan keyboard)
+    window.onload = resetTimerDiam;
+    document.onmousemove = resetTimerDiam;
+    document.onmousedown = resetTimerDiam;
+    document.ontouchstart = resetTimerDiam;
+    document.onclick = resetTimerDiam;
+    document.onkeydown = resetTimerDiam;
+</script>
+
+<div id="custom-modal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-icon" id="modal-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <h3 id="modal-title">Konfirmasi</h3>
+        <div id="modal-message" class="modal-content"></div>
+        <div class="modal-actions" id="modal-actions">
+            </div>
+    </div>
+</div>
+</body>
+</html>
